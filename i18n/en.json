@@ -2,7 +2,7 @@
   "tooltip": "Displays",
   "title": "Displays",
   "loading": "Reading displays…",
-  "unavailable": "Could not read displays. Is omarchy-dpmgr installed in ~/.local/bin?",
+  "unavailable": "Could not read displays. Run bin/omarchy-dpmgr state from the plugin folder in a terminal to see why.",
   "arrange.hint": "Drag a display to where it sits on your desk, then apply.",
   "arrange.single": "Only one display is on, so there is nothing to arrange.",
   "arrange.apply": "Apply arrangement",

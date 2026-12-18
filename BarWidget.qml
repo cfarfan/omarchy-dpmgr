@@ -11,6 +11,10 @@ BarWidget {
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
 
+  // The CLI ships inside the plugin folder, so the widget works without
+  // anything on PATH.
+  readonly property string cli: String(Qt.resolvedUrl("bin/omarchy-dpmgr")).replace(/^file:\/\//, "")
+
   property bool popupOpen: false
   property bool loaded: false
   property bool failed: false
@@ -354,7 +358,7 @@ BarWidget {
     queue = queue.slice(1)
     if (item.refresh) refreshAfterQueue = true
     lastError = ""
-    actionProc.command = ["omarchy-dpmgr"].concat(item.args)
+    actionProc.command = [root.cli].concat(item.args)
     actionProc.running = true
   }
 
@@ -449,7 +453,7 @@ BarWidget {
 
   Process {
     id: stateProc
-    command: ["omarchy-dpmgr", "state"]
+    command: [root.cli, "state"]
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: root.applyState(text)

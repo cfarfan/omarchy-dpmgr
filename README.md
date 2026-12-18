@@ -44,16 +44,20 @@ coordinate calculation, or an AI agent. `omarchy-dpmgr` makes it a drag and a cl
 ## 📦 Install
 
 ```bash
-git clone https://github.com/cfarfan/omarchy-dpmgr.git
-cd omarchy-dpmgr
-./install.sh
+omarchy plugin add https://github.com/cfarfan/omarchy-dpmgr.git --enable
 ```
 
-The installer (no `sudo` needed):
+That is all: Omarchy clones this repo as a plugin and puts the widget on your bar. No `sudo`, no
+build step. Update later with `omarchy plugin update cfarfan.dpmgr`.
 
-1. copies the `omarchy-dpmgr` CLI to `~/.local/bin`
-2. copies the plugin to `~/.config/omarchy/plugins/cfarfan.dpmgr`
-3. puts the widget on the right side of the bar
+To also get the `omarchy-dpmgr` command in your terminal, link it onto your PATH:
+
+```bash
+~/.config/omarchy/plugins/cfarfan.dpmgr/install.sh
+```
+
+For development, clone the repo anywhere and run `./install.sh` from it: that copies the plugin into
+`~/.config/omarchy/plugins/cfarfan.dpmgr` (replacing what is there) and links the command.
 
 ### Requirements
 
@@ -93,7 +97,8 @@ o.bind("SUPER + CTRL + D", "Display Manager", "omarchy-shell cfarfan.dpmgr toggl
 
 ## 🧰 CLI
 
-Everything the popup does is also a command:
+Everything the popup does is also a command (after running `install.sh`, or call
+`~/.config/omarchy/plugins/cfarfan.dpmgr/bin/omarchy-dpmgr` directly):
 
 ```bash
 omarchy-dpmgr state                          # every monitor as JSON, with brightness
@@ -133,7 +138,8 @@ Omarchy re-applies whenever Hyprland loads or the monitor is plugged in.
 ## 🗑️ Uninstall
 
 ```bash
-rm -rf ~/.config/omarchy/plugins/cfarfan.dpmgr ~/.local/bin/omarchy-dpmgr
+omarchy plugin remove cfarfan.dpmgr
+rm -f ~/.local/bin/omarchy-dpmgr
 ```
 
 ## 📄 License
