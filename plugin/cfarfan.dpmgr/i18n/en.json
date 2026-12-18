@@ -1,0 +1,22 @@
+{
+  "tooltip": "Displays",
+  "title": "Displays",
+  "loading": "Reading displays…",
+  "unavailable": "Could not read displays. Is omarchy-dpmgr installed in ~/.local/bin?",
+  "arrange.hint": "Drag a display to where it sits on your desk, then apply.",
+  "arrange.single": "Only one display is on, so there is nothing to arrange.",
+  "arrange.apply": "Apply arrangement",
+  "arrange.reset": "Reset",
+  "off": "Off: %1",
+  "label.resolution": "Resolution",
+  "label.refresh": "Refresh rate",
+  "label.scale": "Scale",
+  "label.rotation": "Rotation",
+  "label.brightness": "Brightness",
+  "brightness.unsupported": "Not available on this display",
+  "value.hz": "%1 Hz",
+  "value.percent": "%1%",
+  "value.scale": "%1×",
+  "value.degrees": "%1°",
+  "error": "Could not apply: %1"
+}
