@@ -18,6 +18,8 @@ Usage: omarchy-dpmgr COMMAND [ARGS]
   scale NAME SCALE               Set scale (1 to 4)
   rotate NAME 0|90|180|270       Set rotation
   brightness NAME PERCENT        Set brightness (1 to 100)
+  laptop on|off                  Turn the built-in laptop display on or off
+  mirror on|off                  Mirror the laptop display on every external one
 
 Examples:
   omarchy-dpmgr arrange DP-3=0x0 DP-2=2560x0
@@ -53,8 +55,19 @@ state() {
     [[ -f $file ]] && printf '%s\t%s\n' "${file##*/}" "$(<"$file")"
   done | jq -R -n '[inputs | split("\t") | select(.[1] | test("^[0-9]+$")) | {(.[0]): (.[1] | tonumber)}] | add // {}')
 
-  jq -c --argjson brightness "$brightness" '
-    [.[] | {
+  # What Omarchy knows about the built-in display: whether the lid is shut
+  # (clamshell keeps it off), and whether the off and mirror toggles are set.
+  local lid=false off=false mirror=false
+  grep -qs closed /proc/acpi/button/lid/*/state && lid=true
+  omarchy-hyprland-toggle-enabled internal-monitor-disable && off=true
+  omarchy-hyprland-toggle-enabled internal-monitor-mirror && mirror=true
+
+  jq -c --argjson brightness "$brightness" --argjson lid "$lid" --argjson off "$off" --argjson mirror "$mirror" '
+    [.[] | (.name | test("^(eDP|LVDS|DSI)-")) as $internal | {
+      internal: $internal,
+      lidClosed: ($internal and $lid),
+      turnedOff: ($internal and $off),
+      mirrored: ($internal and $mirror),
       name, description, make, model,
       enabled: (.disabled != true),
       mirror: ((.mirrorOf // "none") != "none"),
@@ -99,6 +112,14 @@ brightness)
   check_name "${1:-}"
   [[ ${2:-} =~ ^[0-9]+$ ]] && (( $2 >= 1 && $2 <= 100 )) || die "bad brightness: ${2:-}"
   omarchy-brightness-display --no-osd --monitor "$1" "$2%"
+  ;;
+laptop)
+  [[ ${1:-} =~ ^(on|off)$ ]] || die "laptop needs on or off"
+  omarchy-hyprland-monitor-internal "$1"
+  ;;
+mirror)
+  [[ ${1:-} =~ ^(on|off)$ ]] || die "mirror needs on or off"
+  omarchy-hyprland-monitor-internal-mirror "$1"
   ;;
 -h | --help | help | "")
   usage

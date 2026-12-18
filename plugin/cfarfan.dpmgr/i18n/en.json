@@ -18,5 +18,11 @@
   "value.percent": "%1%",
   "value.scale": "%1×",
   "value.degrees": "%1°",
+  "laptop.title": "Laptop display",
+  "laptop.lidClosed": "The lid is closed, so the laptop display is off. Open it to turn the display on or mirror it.",
+  "laptop.on": "On",
+  "laptop.off": "Off",
+  "laptop.extend": "Extend",
+  "laptop.mirror": "Mirror",
   "error": "Could not apply: %1"
 }

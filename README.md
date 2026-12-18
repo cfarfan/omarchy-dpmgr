@@ -30,6 +30,8 @@ coordinate calculation, or an AI agent. `omarchy-dpmgr` makes it a drag and a cl
 - **📐 Resolution & refresh rate** — only the modes your monitor actually advertises.
 - **🔍 Scale & rotation** — only the scales Hyprland accepts for the current mode, so no blurry
   fractional surprises.
+- **💻 Laptop display** — turn the built-in panel on or off, or mirror it on every external
+  monitor, when the lid is open and an external display is connected.
 - **💾 Remembered per physical monitor** — changes are applied and saved through Omarchy's own
   monitor commands, so they survive reloads, reboots and dock re-plugs, and stay in sync with the
   built-in monitor panel.
@@ -77,6 +79,7 @@ Click the monitors icon in the bar.
 | Change one monitor's settings | Click it in the arrangement, then use the controls below |
 | Dim or brighten it | Drag the **Brightness** slider |
 | Change resolution, refresh rate, scale or rotation | Click a chip |
+| Turn the laptop display off, or mirror it | **Laptop display** → **Off** / **Mirror** |
 
 ### ⌨️ Open it from the keyboard
 
@@ -99,6 +102,8 @@ omarchy-dpmgr mode DP-2 2560x1600@120
 omarchy-dpmgr scale DP-2 1.6
 omarchy-dpmgr rotate DP-2 90
 omarchy-dpmgr brightness DP-3 60
+omarchy-dpmgr laptop off                     # or on
+omarchy-dpmgr mirror on                      # or off
 ```
 
 ---
@@ -120,7 +125,9 @@ Omarchy re-applies whenever Hyprland loads or the monitor is plugged in.
 
 - If you set `omarchy_monitor_panel_settings = false` in `~/.config/hypr/monitors.lua`, that file is
   in charge and changes made here last only until Hyprland reloads.
-- Turning displays on/off and mirroring are not covered yet; disabled displays are listed as "Off".
+- On/off and mirroring cover the laptop display only (with the lid open and an external monitor
+  running); other disabled displays are just listed as "Off". Both reload Hyprland, so the screen
+  blinks for a moment.
 - Resolutions below 1280×720 are left to the CLI.
 
 ## 🗑️ Uninstall

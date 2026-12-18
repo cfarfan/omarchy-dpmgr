@@ -38,7 +38,17 @@ BarWidget {
   property bool refreshAgain: false
 
   readonly property var arranged: monitors.filter(function(m) { return m.enabled && !m.mirror })
-  readonly property var offNames: monitors.filter(function(m) { return !m.enabled }).map(function(m) { return m.name })
+  readonly property var offNames: monitors.filter(function(m) { return !m.enabled && !m.internal }).map(function(m) { return m.name })
+  // The built-in laptop display, and whether an external one is running
+  // beside it: without one there is nothing to turn it off for or mirror onto.
+  readonly property var laptop: {
+    for (var i = 0; i < monitors.length; i++) {
+      if (monitors[i].internal) return monitors[i]
+    }
+    return null
+  }
+  readonly property bool hasExternal: monitors.some(function(m) { return m.enabled && !m.internal })
+  readonly property bool laptopControllable: laptop !== null && hasExternal && !laptop.lidClosed
   readonly property var selected: {
     for (var i = 0; i < arranged.length; i++) {
       if (arranged[i].name === selectedName) return arranged[i]
@@ -377,6 +387,10 @@ BarWidget {
         name: String(m.name),
         label: String(m.model || m.description || m.name).trim().slice(0, 48),
         enabled: m.enabled === true,
+        internal: m.internal === true,
+        lidClosed: m.lidClosed === true,
+        turnedOff: m.turnedOff === true,
+        mirrored: m.mirrored === true,
         mirror: m.mirror === true,
         focused: m.focused === true,
         width: Number(m.width),
@@ -418,6 +432,19 @@ BarWidget {
   Commons.Translations {
     id: strings
     directory: Qt.resolvedUrl("i18n")
+  }
+
+  // Turning the laptop display on or off, or mirroring it, reloads Hyprland,
+  // which settles a moment after the command returns.
+  Timer {
+    id: settleTimer
+    interval: 1500
+    onTriggered: root.refresh()
+  }
+
+  function runLaptop(args) {
+    run(args, true)
+    settleTimer.restart()
   }
 
   Process {
@@ -843,6 +870,86 @@ BarWidget {
               current: root.selected !== null && root.selected.transform === modelData / 90
               onClicked: if (!current) root.run(["rotate", root.selected.name, String(modelData)], true)
             }
+          }
+        }
+      }
+
+      // ================= LAPTOP DISPLAY =================
+      Column {
+        visible: root.loaded && root.laptop !== null && (root.hasExternal || !root.laptop.enabled)
+        width: parent.width
+        spacing: Style.space(9)
+
+        Rectangle {
+          width: parent.width
+          height: 1
+          color: root.subtleBorder
+        }
+
+        Item {
+          width: parent.width
+          height: laptopTitle.implicitHeight
+
+          PlainText {
+            id: laptopTitle
+            anchors.left: parent.left
+            anchors.right: laptopPort.left
+            anchors.rightMargin: Style.space(8)
+            elide: Text.ElideRight
+            font.bold: true
+            text: strings.t("laptop.title")
+          }
+
+          PlainText {
+            id: laptopPort
+            anchors.right: parent.right
+            anchors.baseline: laptopTitle.baseline
+            opacity: 0.7
+            font.pixelSize: Style.font.caption
+            text: root.laptop ? root.laptop.name : ""
+          }
+        }
+
+        PlainText {
+          visible: root.laptop !== null && root.laptop.lidClosed
+          width: parent.width
+          wrapMode: Text.WordWrap
+          opacity: 0.68
+          font.pixelSize: Style.font.caption
+          text: strings.t("laptop.lidClosed")
+        }
+
+        Row {
+          visible: root.laptopControllable
+          spacing: Style.space(4)
+
+          Chip {
+            label: strings.t("laptop.on")
+            current: root.laptop !== null && root.laptop.enabled
+            onClicked: if (!current) root.runLaptop(["laptop", "on"])
+          }
+
+          Chip {
+            label: strings.t("laptop.off")
+            current: root.laptop !== null && !root.laptop.enabled
+            onClicked: if (!current) root.runLaptop(["laptop", "off"])
+          }
+
+          Item {
+            width: Style.space(12)
+            height: 1
+          }
+
+          Chip {
+            label: strings.t("laptop.extend")
+            current: root.laptop !== null && root.laptop.enabled && !root.laptop.mirrored
+            onClicked: if (root.laptop.mirrored) root.runLaptop(["mirror", "off"])
+          }
+
+          Chip {
+            label: strings.t("laptop.mirror")
+            current: root.laptop !== null && root.laptop.mirrored
+            onClicked: if (!current) root.runLaptop(["mirror", "on"])
           }
         }
       }
